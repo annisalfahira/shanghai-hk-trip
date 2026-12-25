@@ -1,13 +1,20 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Trip map, 5–16 January</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>*{box-sizing:border-box;margin:0}body{font:14px system-ui,sans-serif;color:#2b2a33;display:flex;height:100vh;height:100dvh}#map{flex:1}aside{width:340px;background:#fbf3e2;display:flex;flex-direction:column;min-height:0}header{padding:12px;border-bottom:1px solid #d9c49a}h1{font-size:17px;margin-bottom:8px}.row{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}button{font:inherit;border:1px solid #d9c49a;background:#fff;color:inherit;border-radius:20px;padding:6px 12px;white-space:nowrap;cursor:pointer}button.on{background:#9c3d52;border-color:#9c3d52;color:#fff}ul{list-style:none;padding:0;overflow:auto;flex:1}li{padding:10px 12px;border-bottom:1px solid #ecdcb9;cursor:pointer;display:flex;gap:10px}li.on{background:#f1e2bf}li b{display:block}li small{color:#6d6a75;display:block}.pin{background:#fff;border-radius:50%;width:34px!important;height:34px!important;display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 2px 6px #0004}
-@media(max-width:700px){body{flex-direction:column}aside{width:100%;height:45%;flex:none}}</style>
+@media(max-width:700px){body{flex-direction:column}aside{width:100%;height:45%;flex:none}}body{padding:10px;gap:14px;background:#fbf3df}#map,aside{border:1.5px solid #c79a4b;border-radius:22px;outline:1px solid #c79a4b;outline-offset:3px;overflow:hidden}.row{flex-wrap:wrap}.leaflet-bar{border-radius:14px;overflow:hidden}button{border-color:#c79a4b}
+</style>
 <div id="map"></div><aside><header><h1>Trip map 地图</h1><div class="row" id="c"></div><div class="row" id="d"></div><small id="hint">Tap a place to see straight-line distances.</small></header><ul id="l"></ul></aside>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js"></script>
 <script>
 const A=[["sh",5,"10.00","Wukang Mansion","武康大楼","🏛️",31.20636,121.43371],["sh",5,"12.00","Lunch at Xibo","锡伯餐厅","🍜",31.2191,121.44327],["sh",5,"13.00","Anfu Road","安福路","🛍️",31.21603,121.43976],["sh",5,"15.15","Jing'an Temple","静安寺","🏯",31.2254,121.44068],["sh",5,"16.30","Sunset at Réel Mall","芮欧百货","🌇",31.2257,121.44304],["sh",6,"10.00","Nanjing Road","南京路","🛍️",31.23666,121.47038],["sh",6,"14.00","Duoyun Books, 52nd floor","朵云书院","📚",31.23555,121.50121],["sh",6,"16.30","North Bund golden hour","北外滩","🌇",31.25035,121.49794],["sh",6,"18.45","Huangpu River night cruise","黄浦江夜游","🚢",31.23102,121.49507],["sz",7,"09.15","Couple's Garden","耦园","🌿",31.31822,120.63455],["sz",7,"11.00","Lunch at Beijiang","北疆饭店","🍜",31.31206,120.63349],["sz",7,"13.00","Kunqu Opera Museum","昆曲博物馆","🎭",31.3151,120.63187],["sz",7,"14.45","Pingjiang Road and Pingtan","平江路评弹","🚶",31.31175,120.63061],["sh",9,"08.00","Longhua Temple","龙华寺","🏯",31.17572,121.44733],["sh",9,"13.30","Muva and Amazing Song","淮海路","🛍️",31.22142,121.45794],["sh",10,"09.00","Confucian Temple","文庙","🏯",31.21956,121.48374],["sh",10,"13.00","1933 Old Millfun","1933老场坊","🏛️",31.25659,121.48777],["hz",11,"08.30","Bullet train to Hangzhou","高铁去杭州","🚇",30.29323,120.20817],["hz",11,"11.30","Xuyan imperial banquet show","叙宴","🍜",30.21113,120.20597],["hz",11,"14.45","West Lake stroll","西湖","🚶",30.26132,120.14409],["hz",11,"18.15","Train back to Shanghai","高铁回上海","🚇",30.29323,120.20817],["hk",13,"09.30","Man Mo Temple","文武庙","🏯",22.28397,114.1502],["hk",13,"10.30","PMQ","元创方","🛍️",22.28333,114.15157],["hk",13,"12.30","Islamic Centre Canteen","清真点心","🍜",22.2766,114.1768],["hk",13,"14.30","Tai Kwun","大馆","🏛️",22.28117,114.15402],["hk",14,"09.30","Chi Lin Nunnery and Nan Lian Garden","志莲净苑","🏯",22.3405,114.20506],["hk",14,"15.00","M+ roof garden sunset","天台花园","🌇",22.30052,114.1595],["hk",15,"10.00","Sham Shui Po","深水埗","🚶",22.3291,114.16144],["hk",15,"14.00","Still House, Causeway Bay","铜锣湾","🛍️",22.28082,114.18524]],CN={sh:'Shanghai',sz:'Suzhou',hz:'Hangzhou',hk:'Hong Kong'};
-const map=L.map('map'),layer=L.layerGroup().addTo(map);
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
+const map=L.map('map',{maxZoom:19}),layer=L.layerGroup().addTo(map);
+const osm=()=>L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
+fetch('https://tiles.openfreemap.org/styles/liberty').then(r=>{if(!r.ok)throw 0;return r.json()}).then(st=>{
+ st.layers.forEach(l=>{const t=l.layout&&l.layout['text-field'];if(t&&JSON.stringify(t).includes('name'))l.layout['text-field']=['coalesce',['get','name_en'],['get','name:en'],['get','name:latin'],'']});
+ L.maplibreGL({style:st,attribution:'<a href="https://openfreemap.org">OpenFreeMap</a> © <a href="https://openmaptiles.org">OpenMapTiles</a> · data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map)}).catch(osm);
 let city='sh',day=0,sel=null;
 const $=i=>document.getElementById(i);
 const km=(a,b)=>{const m=L.latLng(a[6],a[7]).distanceTo([b[6],b[7]]);return m<1000?Math.round(m/10)*10+' m':(m/1000).toFixed(1)+' km'};
@@ -32,4 +39,6 @@ function draw(fit){
  if(fit)map.fitBounds(v.map(x=>[x[6],x[7]]),{padding:[40,40],maxZoom:16})
 }
 draw(1);
+if(self!==top)document.querySelector('h1').hidden=true;
+new ResizeObserver(()=>{if($('map').clientWidth){map.invalidateSize();draw(!sel)}}).observe($('map'));
 </script></html>
